@@ -5,103 +5,233 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kagi Search 가이드</title>
 <style>
-  :root { --bg:#fff; --fg:#1a1a1a; --muted:#666; --line:#e5e5e5; --accent:#ff6b00; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: -apple-system, "Segoe UI", "Malgun Gothic", sans-serif; color:var(--fg); background:var(--bg); line-height:1.6; }
-  header { padding:48px 20px 24px; text-align:center; border-bottom:1px solid var(--line); }
-  header h1 { margin:0 0 8px; font-size:2rem; }
-  header p { margin:0; color:var(--muted); }
-  main { max-width:900px; margin:0 auto; padding:24px 20px 64px; }
-  h2 { margin-top:40px; border-left:4px solid var(--accent); padding-left:12px; }
-  .search { display:flex; gap:8px; margin:24px 0; }
-  .search input { flex:1; padding:12px 14px; font-size:1rem; border:1px solid var(--line); border-radius:8px; }
-  .search button, .tabs button { padding:10px 16px; border:1px solid var(--line); background:#fafafa; border-radius:8px; cursor:pointer; font-size:0.95rem; }
-  .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
-  .tabs button.active { background:var(--accent); color:#fff; border-color:var(--accent); }
-  .card { border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:12px; }
-  .card h3 { margin:0 0 6px; font-size:1.05rem; }
-  .card p { margin:0; color:#333; }
-  table { width:100%; border-collapse:collapse; font-size:0.95rem; }
-  th, td { padding:10px 8px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
-  th { background:#fafafa; }
-  .price { font-weight:600; color:var(--accent); }
-  .hidden { display:none; }
-  footer { text-align:center; color:var(--muted); font-size:0.85rem; padding:24px; border-top:1px solid var(--line); }
+  :root { --ink:#0b0d12; --muted:#5b6170; --card:rgba(255,255,255,.75); --line:rgba(20,20,40,.08); --a:#ff6b3d; --b:#7c5cff; --c:#00c2b8; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,"Segoe UI","Malgun Gothic",sans-serif; color:var(--ink); background:#f7f6fb; overflow-x:hidden; line-height:1.6; }
+
+  .bg { position:fixed; inset:0; z-index:-2; background:linear-gradient(120deg,#ffe3d6,#e6e0ff,#d6fbf7,#ffe9f5); background-size:300% 300%; animation:shift 14s ease infinite; }
+  @keyframes shift { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+
+  .blob { position:fixed; border-radius:50%; filter:blur(40px); opacity:.55; z-index:-1; animation:float 12s ease-in-out infinite; }
+  .b1 { width:340px; height:340px; background:var(--a); top:-80px; left:-80px; }
+  .b2 { width:280px; height:280px; background:var(--b); top:30%; right:-60px; animation-delay:-4s; }
+  .b3 { width:300px; height:300px; background:var(--c); bottom:-100px; left:30%; animation-delay:-8s; }
+  @keyframes float { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(40px,-30px) scale(1.1)} }
+
+  nav { display:flex; justify-content:space-between; align-items:center; padding:18px 6vw; position:sticky; top:0; backdrop-filter:blur(12px); background:rgba(255,255,255,.45); z-index:10; }
+  .logo { font-weight:800; font-size:1.2rem; background:linear-gradient(90deg,var(--a),var(--b)); -webkit-background-clip:text; color:transparent; }
+  nav a { color:var(--ink); text-decoration:none; margin-left:22px; font-size:.95rem; }
+
+  .hero { min-height:86vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:40px 6vw; }
+  .tag { display:inline-block; padding:6px 14px; border-radius:999px; background:var(--card); border:1px solid var(--line); font-size:.85rem; margin-bottom:20px; }
+  h1 { font-size:clamp(2.2rem,6vw,4.4rem); line-height:1.12; font-weight:800; letter-spacing:-.02em; }
+  h1 span { background:linear-gradient(90deg,var(--a),var(--b),var(--c)); background-size:200% auto; -webkit-background-clip:text; color:transparent; animation:sheen 4s linear infinite; }
+  @keyframes sheen { to { background-position:200% center; } }
+  .sub { margin-top:18px; color:var(--muted); max-width:620px; font-size:1.1rem; }
+  .btns { margin-top:30px; display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+  .btn { padding:14px 26px; border-radius:12px; border:none; font-size:1rem; cursor:pointer; text-decoration:none; color:#fff; background:linear-gradient(90deg,var(--a),var(--b)); box-shadow:0 10px 30px rgba(124,92,255,.35); transition:transform .2s; }
+  .btn:hover { transform:translateY(-3px); }
+  .btn.ghost { background:var(--card); color:var(--ink); border:1px solid var(--line); box-shadow:none; }
+
+  .hero-art { margin-top:44px; width:min(460px,88vw); }
+  .hero-art svg { width:100%; height:auto; overflow:visible; }
+  .spin { transform-origin:center; animation:spin 18s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .pulse { animation:pulse 2.6s ease-in-out infinite; transform-origin:center; }
+  @keyframes pulse { 0%,100%{transform:scale(1);opacity:.9} 50%{transform:scale(1.08);opacity:1} }
+  .lens { animation:bob 4s ease-in-out infinite; }
+  @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+  section { padding:90px 6vw; }
+  .sec-title { text-align:center; font-size:clamp(1.8rem,4vw,2.6rem); font-weight:800; margin-bottom:12px; }
+  .sec-sub { text-align:center; color:var(--muted); margin-bottom:44px; }
+  .glass { background:var(--card); border:1px solid var(--line); border-radius:20px; backdrop-filter:blur(10px); box-shadow:0 20px 50px rgba(30,20,60,.07); }
+
+  /* infographic: counters */
+  .info-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px; max-width:1000px; margin:0 auto; }
+  .stat { padding:30px; text-align:center; }
+  .stat .num { font-size:2.6rem; font-weight:800; background:linear-gradient(90deg,var(--a),var(--b)); -webkit-background-clip:text; color:transparent; }
+  .stat p { color:var(--muted); margin-top:6px; }
+
+  /* infographic: flow */
+  .flow { max-width:1000px; margin:0 auto; padding:34px; display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:center; }
+  .step { flex:1 1 180px; padding:20px; border-radius:16px; background:rgba(255,255,255,.85); text-align:center; border:1px solid var(--line); }
+  .step b { display:block; font-size:1.05rem; margin-bottom:4px; }
+  .step small { color:var(--muted); }
+  .arrow { color:var(--b); font-size:1.4rem; font-weight:700; }
+
+  /* feature cards */
+  .toolbar { max-width:900px; margin:0 auto 22px; display:flex; flex-direction:column; gap:14px; }
+  .toolbar input { width:100%; padding:16px 20px; border-radius:14px; border:1px solid var(--line); font-size:1rem; background:rgba(255,255,255,.9); outline:none; }
+  .toolbar input:focus { box-shadow:0 0 0 4px rgba(124,92,255,.2); }
+  .tabs { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .tab { padding:8px 16px; border-radius:999px; border:1px solid var(--line); background:var(--card); cursor:pointer; font-size:.9rem; }
+  .tab.on { background:linear-gradient(90deg,var(--a),var(--b)); color:#fff; border-color:transparent; }
+  .feat-grid { max-width:1000px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; }
+  .feat { padding:22px; transition:transform .25s, box-shadow .25s; }
+  .feat:hover { transform:translateY(-6px); box-shadow:0 26px 60px rgba(30,20,60,.14); }
+  .feat .ic { width:46px; height:46px; border-radius:14px; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#fff,#eee9ff); color:var(--b); font-weight:800; margin-bottom:12px; }
+  .feat h3 { font-size:1.05rem; margin-bottom:6px; }
+  .feat p { color:var(--muted); font-size:.95rem; }
+  .empty { text-align:center; color:var(--muted); grid-column:1/-1; }
+
+  /* comparison table */
+  .cmp { max-width:900px; margin:0 auto; overflow:hidden; }
+  table { width:100%; border-collapse:collapse; }
+  th,td { padding:14px 18px; text-align:left; border-bottom:1px solid var(--line); }
+  th { font-size:.9rem; color:var(--muted); font-weight:600; }
+  td.yes { color:#0a8f6a; font-weight:600; }
+  td.no { color:#c2413b; font-weight:600; }
+
+  .price-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px; max-width:900px; margin:0 auto; }
+  .plan { padding:34px; text-align:center; }
+  .plan h3 { font-size:1.2rem; }
+  .plan .amt { font-size:2.2rem; font-weight:800; margin:12px 0; background:linear-gradient(90deg,var(--a),var(--b)); -webkit-background-clip:text; color:transparent; }
+  .plan small { color:var(--muted); }
+
+  footer { text-align:center; color:var(--muted); font-size:.85rem; padding:40px 6vw; }
+
+  @media (max-width:640px) { nav a { display:none; } .arrow { display:none; } }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body>
-<header>
-  <h1>Kagi Search 가이드</h1>
-  <p>광고 없는 유료 검색엔진 Kagi의 주요 기능을 한눈에 정리했어요.</p>
+<div class="bg"></div>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+<nav>
+  <div class="logo">Kagi Guide</div>
+  <div><a href="#features">기능</a><a href="#flow">작동 방식</a><a href="#compare">비교</a><a href="#price">요금</a></div>
+</nav>
+
+<header class="hero">
+  <span class="tag">광고 없는 유료 검색엔진</span>
+  <h1>검색이 <span>광고가 아닌</span><br>당신의 편이 되는 곳</h1>
+  <p class="sub">Kagi는 광고와 추적 없이 구독료로 운영되는 검색 서비스예요. 주요 기능과 Google과의 차이를 한눈에 정리했어요.</p>
+  <div class="btns">
+    <a class="btn" href="#features">기능 둘러보기</a>
+    <a class="btn ghost" href="#compare">Google과 비교</a>
+  </div>
+
+  <div class="hero-art" aria-hidden="true">
+    <svg viewBox="0 0 460 300">
+      <defs>
+        <linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b3d"/><stop offset="1" stop-color="#7c5cff"/></linearGradient>
+        <linearGradient id="gc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00c2b8"/><stop offset="1" stop-color="#7c5cff"/></linearGradient>
+      </defs>
+      <circle class="pulse" cx="230" cy="150" r="120" fill="none" stroke="url(#gc)" stroke-width="2" stroke-dasharray="6 10" opacity=".5"/>
+      <g class="spin" style="transform-origin:230px 150px">
+        <circle cx="230" cy="30" r="8" fill="#ff6b3d"/>
+        <circle cx="350" cy="150" r="6" fill="#7c5cff"/>
+        <circle cx="110" cy="150" r="6" fill="#00c2b8"/>
+      </g>
+      <g class="lens">
+        <circle cx="210" cy="140" r="70" fill="rgba(255,255,255,.85)" stroke="url(#gg)" stroke-width="14"/>
+        <line x1="262" y1="192" x2="318" y2="248" stroke="url(#gg)" stroke-width="18" stroke-linecap="round"/>
+        <path d="M180 140 L205 120 L230 140 L255 118" fill="none" stroke="#7c5cff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="210" cy="140" r="5" fill="#ff6b3d"/>
+      </g>
+    </svg>
+  </div>
 </header>
 
-<main>
-  <section>
-    <h2>요금</h2>
-    <div class="card"><h3>Kagi 검색 구독</h3><p><span class="price">월 $4.50부터</span> · 가입 전 50회 무료 검색 체험 가능</p></div>
-    <div class="card"><h3>가족/팀 플랜</h3><p>여러 명이 함께 쓸 수 있는 플랜이 제공됩니다.</p></div>
-  </section>
+<section>
+  <h2 class="sec-title">한눈에 보는 숫자</h2>
+  <p class="sec-sub">요금과 체험 조건, 이 가이드가 다루는 내용이에요</p>
+  <div class="info-grid">
+    <div class="glass stat"><div class="num" data-count="4.5" data-dec="2" data-prefix="$">$4.50</div><p>월 구독료부터 시작</p></div>
+    <div class="glass stat"><div class="num" data-count="50">50</div><p>가입 전 무료 검색 체험 (회)</p></div>
+    <div class="glass stat"><div class="num" data-count="15">15</div><p>정리한 주요 기능</p></div>
+    <div class="glass stat"><div class="num" data-count="5">5</div><p>기능 카테고리</p></div>
+  </div>
+</section>
 
-  <section>
-    <h2>기능 검색</h2>
-    <div class="search">
-      <input id="q" type="search" placeholder="기능 이름이나 설명으로 검색 (예: 광고, 요약, 단축키)">
-    </div>
+<section id="flow">
+  <h2 class="sec-title">Kagi는 이렇게 작동해요</h2>
+  <p class="sec-sub">검색어 입력부터 결과까지, 광고 없이 흐르는 과정</p>
+  <div class="glass flow">
+    <div class="step"><b>1. 검색어 입력</b><small>기록은 저장하지 않아요</small></div>
+    <div class="arrow">&rarr;</div>
+    <div class="step"><b>2. 결과 조정</b><small>사이트를 올리거나 낮춰요</small></div>
+    <div class="arrow">&rarr;</div>
+    <div class="step"><b>3. 요약과 답</b><small>Quick Answer와 페이지 요약</small></div>
+    <div class="arrow">&rarr;</div>
+    <div class="step"><b>4. 추적 없는 이동</b><small>리디렉션과 추적 장치를 정리해요</small></div>
+  </div>
+</section>
+
+<section id="features">
+  <h2 class="sec-title">주요 기능</h2>
+  <p class="sec-sub">기능 이름이나 설명으로 검색하거나 카테고리를 고르세요</p>
+  <div class="toolbar">
+    <input id="q" type="search" placeholder="예: 광고, 요약, 단축키">
     <div class="tabs" id="tabs"></div>
-    <div id="features"></div>
-  </section>
+  </div>
+  <div class="feat-grid" id="grid"></div>
+</section>
 
-  <section>
-    <h2>Kagi vs Google 비교</h2>
+<section id="compare">
+  <h2 class="sec-title">Kagi vs Google 비교</h2>
+  <p class="sec-sub">항목별로 두 서비스를 비교했어요</p>
+  <div class="glass cmp">
     <table>
       <thead><tr><th>항목</th><th>Kagi</th><th>Google</th></tr></thead>
       <tbody>
-        <tr><td>광고</td><td>없음</td><td>있음</td></tr>
-        <tr><td>유료 구독</td><td>있음 (월 $4.50부터)</td><td>무료</td></tr>
-        <tr><td>검색 기록 저장</td><td>저장하지 않음</td><td>저장함</td></tr>
-        <tr><td>제휴 링크</td><td>없음</td><td>있음</td></tr>
-        <tr><td>사이트 가중치 조절 (부스트/낮추기/차단)</td><td>가능</td><td>불가능</td></tr>
-        <tr><td>출처 유형별 필터</td><td>가능</td><td>제한적</td></tr>
-        <tr><td>최신순 정렬</td><td>가능</td><td>제한적</td></tr>
-        <tr><td>가족/팀 플랜</td><td>제공</td><td>해당 없음</td></tr>
+        <tr><td>광고</td><td class="yes">없음</td><td class="no">있음</td></tr>
+        <tr><td>유료 구독</td><td>있음 (월 $4.50부터)</td><td class="yes">무료</td></tr>
+        <tr><td>검색 기록 저장</td><td class="yes">저장하지 않음</td><td class="no">저장함</td></tr>
+        <tr><td>제휴 링크</td><td class="yes">없음</td><td class="no">있음</td></tr>
+        <tr><td>사이트 가중치 조절</td><td class="yes">가능</td><td class="no">불가능</td></tr>
+        <tr><td>출처 유형 필터</td><td class="yes">가능</td><td>제한적</td></tr>
+        <tr><td>가족/팀 플랜</td><td class="yes">제공</td><td>해당 없음</td></tr>
       </tbody>
     </table>
-  </section>
-</main>
+  </div>
+</section>
 
-<footer>Kagi 공식 사이트 정보를 바탕으로 정리한 비공식 가이드입니다.</footer>
+<section id="price">
+  <h2 class="sec-title">요금 안내</h2>
+  <p class="sec-sub">필요한 만큼 고르세요</p>
+  <div class="price-grid">
+    <div class="glass plan"><h3>개인 구독</h3><div class="amt">$4.50~</div><small>월 기준, 가입 전 50회 무료 체험</small></div>
+    <div class="glass plan"><h3>가족/팀 플랜</h3><div class="amt">별도 안내</div><small>여러 명이 함께 사용</small></div>
+  </div>
+</section>
+
+<footer>Kagi 공식 사이트 정보를 바탕으로 정리한 비공식 가이드예요. 최신 요금은 공식 사이트에서 확인하세요.</footer>
 
 <script>
 const features = [
-  { cat: "검색", title: "정확 검색", desc: "따옴표로 감싼 단어를 정확히 포함한 결과만 보여줍니다." },
-  { cat: "검색", title: "고급 검색", desc: "사이트, 파일 형식, 기간 등 조건을 지정해 검색합니다." },
-  { cat: "검색", title: "Search Lenses", desc: "웹, 학술, 포럼 등 목적별 검색 범위를 선택합니다." },
-  { cat: "검색", title: "Result Ranking", desc: "사이트를 부스트하거나 낮추고, 차단할 수 있습니다." },
-  { cat: "검색", title: "Bangs / Snaps", desc: "!bang 단축어로 다른 사이트에서 바로 검색합니다." },
-  { cat: "AI", title: "Quick Answer & Assistant", desc: "검색 결과 위에 바로 답을 보여주고, AI 어시스턴트와 대화할 수 있습니다." },
-  { cat: "AI", title: "페이지 요약", desc: "긴 글이나 영상을 짧게 요약해 줍니다. 여러 언어 요약도 지원합니다." },
-  { cat: "AI", title: "SlopStop", desc: "AI가 생성한 저품질 콘텐츠를 걸러내는 기능입니다." },
-  { cat: "프라이버시", title: "트래커 경고", desc: "페이지에 추적 장치가 있으면 알려줍니다." },
-  { cat: "프라이버시", title: "검색 기록 미저장", desc: "검색어를 저장하지 않아 프로필이 만들어지지 않습니다." },
-  { cat: "편의", title: "예전 버전 보기", desc: "삭제되었거나 바뀐 페이지의 이전 버전을 볼 수 있습니다." },
-  { cat: "편의", title: "단축키", desc: "키보드만으로 결과를 이동하고 여는 단축키를 지원합니다." },
-  { cat: "편의", title: "화면 꾸미기", desc: "테마와 글꼴, 레이아웃을 바꿀 수 있습니다." },
-  { cat: "파워 유저", title: "리디렉션 / 링크 정리", desc: "추적용 리디렉션 링크를 제거해 원래 주소로 연결합니다." },
-  { cat: "파워 유저", title: "후원으로 운영", desc: "광고 대신 구독료로 운영되어 사용자에게 이익이 맞춰져 있습니다." }
+  { cat: "검색", ic: "A", title: "정확 검색", desc: "따옴표로 감싼 단어를 정확히 포함한 결과만 보여줍니다." },
+  { cat: "검색", ic: "B", title: "고급 검색", desc: "사이트, 파일 형식, 기간 등 조건을 지정해 검색합니다." },
+  { cat: "검색", ic: "C", title: "Search Lenses", desc: "웹, 학술, 포럼 등 목적별 검색 범위를 선택합니다." },
+  { cat: "검색", ic: "D", title: "Result Ranking", desc: "사이트를 부스트하거나 낮추고, 차단할 수 있습니다." },
+  { cat: "검색", ic: "E", title: "Bangs / Snaps", desc: "!bang 단축어로 다른 사이트에서 바로 검색합니다." },
+  { cat: "AI", ic: "F", title: "Quick Answer", desc: "검색 결과 위에 바로 답을 보여줍니다." },
+  { cat: "AI", ic: "G", title: "어시스턴트", desc: "AI 어시스턴트와 대화하며 검색 결과를 더 깊이 살펴봅니다." },
+  { cat: "AI", ic: "H", title: "페이지 요약", desc: "긴 글이나 영상을 짧게 요약해 줍니다. 여러 언어도 지원합니다." },
+  { cat: "AI", ic: "I", title: "SlopStop", desc: "AI가 만든 저품질 콘텐츠를 걸러내는 기능입니다." },
+  { cat: "프라이버시", ic: "J", title: "트래커 경고", desc: "페이지에 추적 장치가 있으면 알려줍니다." },
+  { cat: "프라이버시", ic: "K", title: "검색 기록 미저장", desc: "검색어를 저장하지 않아 프로필이 만들어지지 않습니다." },
+  { cat: "편의", ic: "L", title: "예전 버전 보기", desc: "삭제되었거나 바뀐 페이지의 이전 버전을 볼 수 있습니다." },
+  { cat: "편의", ic: "M", title: "단축키", desc: "키보드만으로 결과를 이동하고 여는 단축키를 지원합니다." },
+  { cat: "편의", ic: "N", title: "화면 꾸미기", desc: "테마, 글꼴, 레이아웃을 바꿀 수 있습니다." },
+  { cat: "파워 유저", ic: "O", title: "링크 정리", desc: "추적용 리디렉션을 제거하고 원래 주소로 연결합니다." },
+  { cat: "파워 유저", ic: "P", title: "구독으로 운영", desc: "광고 대신 구독료로 운영되어 사용자에게 맞춰져 있습니다." }
 ];
 
 const cats = ["전체", ...new Set(features.map(f => f.cat))];
 let activeCat = "전체";
 const qInput = document.getElementById("q");
 const tabsEl = document.getElementById("tabs");
-const listEl = document.getElementById("features");
+const grid = document.getElementById("grid");
 
 function renderTabs() {
   tabsEl.innerHTML = "";
   cats.forEach(c => {
     const b = document.createElement("button");
+    b.className = "tab" + (c === activeCat ? " on" : "");
     b.textContent = c;
-    if (c === activeCat) b.classList.add("active");
     b.onclick = () => { activeCat = c; renderTabs(); renderList(); };
     tabsEl.appendChild(b);
   });
@@ -109,26 +239,46 @@ function renderTabs() {
 
 function renderList() {
   const q = qInput.value.trim().toLowerCase();
-  listEl.innerHTML = "";
-  features
+  grid.innerHTML = "";
+  const items = features
     .filter(f => activeCat === "전체" || f.cat === activeCat)
-    .filter(f => !q || (f.title + " " + f.desc).toLowerCase().includes(q))
-    .forEach(f => {
-      const d = document.createElement("div");
-      d.className = "card";
-      const h = document.createElement("h3");
-      h.textContent = f.title;
-      const p = document.createElement("p");
-      p.textContent = f.desc;
-      d.append(h, p);
-      listEl.appendChild(d);
-    });
-  if (!listEl.children.length) listEl.innerHTML = '<p style="color:#666">검색 결과가 없습니다.</p>';
+    .filter(f => !q || (f.title + " " + f.desc).toLowerCase().includes(q));
+  if (!items.length) { grid.innerHTML = '<p class="empty">검색 결과가 없어요.</p>'; return; }
+  items.forEach(f => {
+    const d = document.createElement("div");
+    d.className = "glass feat";
+    d.innerHTML = '<div class="ic"></div><h3></h3><p></p>';
+    d.querySelector(".ic").textContent = f.ic;
+    d.querySelector("h3").textContent = f.title;
+    d.querySelector("p").textContent = f.desc;
+    grid.appendChild(d);
+  });
 }
 
 qInput.addEventListener("input", renderList);
 renderTabs();
 renderList();
+
+// count-up animation for the stats
+const counters = document.querySelectorAll("[data-count]");
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target;
+    const target = parseFloat(el.dataset.count);
+    const dec = parseInt(el.dataset.dec || "0", 10);
+    const prefix = el.dataset.prefix || "";
+    const start = performance.now();
+    const dur = 1200;
+    (function tick(now) {
+      const p = Math.min((now - start) / dur, 1);
+      el.textContent = prefix + (target * p).toFixed(dec);
+      if (p < 1) requestAnimationFrame(tick);
+    })(start);
+    io.unobserve(el);
+  });
+}, { threshold: 0.5 });
+counters.forEach(el => io.observe(el));
 </script>
 </body>
 </html>
